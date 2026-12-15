@@ -106,8 +106,9 @@ def head(title, desc, theme, path, og=None, keep_saved=False):
 def header(current):
     links = [("/cars/", "All cars"), ("/visit/", "Visit us")]
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == current else ""}>{t}</a>' for h, t in links)
+    night = f'<button class="nightBtn" id="nightBtn" type="button" aria-pressed="false" aria-label="Night mode">{MOON}<span>Night</span></button>'
     return (f'<a class="skip" href="#main">Skip to content</a>\n<header class="top">'
-            f'<a class="mark" href="/">{e(S["name"])}<small>{e(S["tagline"])}</small></a><nav>{nav}</nav></header>')
+            f'<a class="mark" href="/">{e(S["name"])}<small>{e(S["tagline"])}</small></a><nav>{nav}{night}</nav></header>')
 
 
 def visit_band(heading_tag="h2"):
@@ -143,6 +144,22 @@ def tile(car, sold, k=None):
             f'<span>{car["year"]} · {e(car["cond"])} · {naira(car["price"])}{extra}</span></a>')
 
 
+MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a8.5 8.5 0 1 0 11.5 11.5Z"/></svg>'
+
+
+def pic_html(c, alt=""):
+    """The car picture: body, rolling wheels, paint shine, lights, hotspot layer. Mirrors AM.picHTML."""
+    src = f"/img/cars/{c['img']}.webp"
+    wheels = "".join(f'<img class="wheel" src="/img/wheels/{c["img"]}-{k}.webp" alt="" draggable="false" '
+                     f'style="left:{b[0]}%;top:{b[1]}%;width:{b[2]}%">' for k, b in enumerate(c.get("wheels", [])))
+    hx, hy = c["head"]
+    t = c["tail"]
+    return (f'<div class="pic"><div class="tilt"><img class="body" src="{src}" alt="{e(alt)}" draggable="false" fetchpriority="high">{wheels}'
+            f'<i class="sheen" style="-webkit-mask-image:url({src});mask-image:url({src})"></i></div>'
+            f'<i class="beam" style="left:{hx}%;top:{hy}%"></i><i class="head" style="left:{hx}%;top:{hy}%"></i>'
+            f'<i class="rear" style="left:{t[0]}%;top:{t[1]}%;width:{t[2]}%;height:{t[3]}%"></i><div class="spots"></div></div>')
+
+
 def page(path, html):
     out = DIST / path.strip("/") / "index.html" if not path.endswith(".html") else DIST / path.strip("/")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -159,13 +176,13 @@ def build_home(cars):
     data = {"settings": {"phone_wa": S["phone_wa"]}, "cars": feat}
     desc = f"{S['name']}: tokunbo and brand-new cars in Lagos. Swipe through the lot, then WhatsApp us about the one you like."
     return head(f"{S['name']} · Tokunbo and brand-new cars in Lagos", desc, feat[0]["colours"][0], "/", og=feat[0]["slug"]) + f"""<body>
-<section class="show" id="show" aria-roledescription="carousel" aria-label="Featured cars">
+<section class="show" id="show" data-has-car aria-roledescription="carousel" aria-label="Featured cars">
 {header("/")}
 <main id="main">
   <div class="stage" id="stage">
     <div class="year" aria-hidden="true"><span id="year">{c['year']}</span></div>
     <h1 class="model" id="model">{e(c['make'])} {e(c['model'])}<span>{e(c['trim'] or c['colour'])}</span></h1>
-    <div class="car" id="car"><div class="pic"><img src="/img/cars/{c['img']}.webp" alt="{e(name(c))}, {e(c['colour'].lower())}" draggable="false" fetchpriority="high"></div></div>
+    <div class="car" id="car">{pic_html(c, name(c) + ', ' + c['colour'].lower())}</div>
   </div>
   <div class="info">
     <div class="sw" id="sw" hidden></div>
@@ -223,6 +240,7 @@ def build_cars(cars):
   <p class="sample">{e(S['sample_note'])}</p>
 </main>
 {visit_band()}
+<script src="/js/theme.js" defer></script>
 <script src="/js/cars.js" defer></script>
 </body>
 </html>
@@ -251,13 +269,13 @@ def build_car(car, cars):
     title = f"{name(c)}{' ' + c['trim'] if c['trim'] else ''} for sale in Lagos · {S['name']}"
     desc = f"{name(c)} {c['trim']}, {c['cond'].lower()}, {c['km']}, {c['trans'].lower()}. {naira(c['price'])}. WhatsApp {S['name']} in Lagos."
     return head(title, desc, car["colours"][0], f"/cars/{car['slug']}/", og=car["slug"]) + f"""<body>
-<section class="show" id="show">
+<section class="show" id="show" data-has-car>
 {header("")}
 <main id="main">
   <div class="stage">
     <div class="year" aria-hidden="true"><span>{c['year']}</span></div>
     <h1 class="model">{e(c['make'])} {e(c['model'])}<span>{e(c['trim'] or c['colour'])}</span></h1>
-    <div class="car" id="car"><div class="pic"><img src="/img/cars/{c['img']}.webp" alt="{e(name(c))}, {e(c['colour'].lower())}" fetchpriority="high"></div></div>
+    <div class="car" id="car">{pic_html(c, name(c) + ', ' + c['colour'].lower())}</div>
     {stamp}
   </div>
   <div class="info">
@@ -276,7 +294,7 @@ def build_car(car, cars):
   <a class="back" href="/cars/">← All cars</a>
   <h2 id="specH">The details</h2>
   <dl class="specs">{spec_html}</dl>
-  <h2>Inside</h2>
+  <h2 id="inside">Inside</h2>
   <p class="lead">Interior photos are stock shots shared by every sample car; each real car gets its own.</p>
   <div class="shots">{shots}</div>
 </section>
@@ -305,19 +323,29 @@ def build_visit(cars):
   Bring a valid ID for the test drive. <a href="/cars/">See every car on the lot.</a></p>
 </section>
 </main>
+<script src="/js/theme.js" defer></script>
 </body>
 </html>
 """
 
 
 def build_404(cars):
+    data = {"cars": cars}
     return head(f"Page not found · {S['name']}", "This page doesn't exist.", cars[0]["colours"][0], "/404.html", keep_saved=True) + f"""<body>
-<div class="show">{header("")}</div>
-<main id="main" class="wrap">
-  <h1>That car has left the lot</h1>
-  <p class="lead">The page you wanted isn't here. It may have been sold.</p>
-  <a class="btn wa" href="/cars/">See all cars</a>
+<section class="show" data-has-car>
+{header("")}
+<main id="main">
+  <div class="stage" style="min-height:min(46vw,420px)"><div class="car" id="car" style="margin-top:6%"></div></div>
+  <div class="info lost-text">
+    <h1>That car has left the lot</h1>
+    <p>The page you wanted isn't here. It may have been sold.</p>
+    <a class="btn wa" href="/cars/">See the cars still here</a>
+  </div>
 </main>
+</section>
+<script type="application/json" id="am-data">{as_json(data)}</script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/lost.js" defer></script>
 </body>
 </html>
 """

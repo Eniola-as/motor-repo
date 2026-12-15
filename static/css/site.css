@@ -44,7 +44,7 @@ img{max-width:100%}
 .car{position:relative;width:min(90vw,780px);z-index:2;margin-top:12%;will-change:transform}
 .pic{position:relative}
 .pic::after{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:8%;border-radius:50%;background:rgb(0 0 0/.28);filter:blur(8px);z-index:-1}
-.pic img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.pic > img{display:block;width:100%;height:auto;-webkit-user-drag:none}
 .tail{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(closest-side,rgb(255 235 220/.95),rgb(255 60 40/.95) 30%,rgb(255 0 0/.55) 60%,rgb(255 0 0/0));box-shadow:0 0 22px 8px rgb(255 30 20/.55)}
 .info{position:relative;z-index:3;padding:8px var(--pad) 26px;display:grid;gap:14px;justify-items:center;text-align:center}
 .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-weight:600;font-size:14px}
@@ -107,3 +107,44 @@ h1,h2{font:700 clamp(32px,6vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 
 .visit dd{margin:0;font-size:18px;font-weight:600}
 .foot{max-width:1240px;margin:0 auto;padding:0 var(--pad) 32px;color:rgb(236 235 232/.65);font-size:14px}
 .foot a{color:inherit}
+
+/* ---------- the car picture: wheels, shine, lights, hotspots ---------- */
+@property --lx{syntax:'<number>';inherits:true;initial-value:.5}
+.tilt{position:relative}
+.tilt .body{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.wheel{position:absolute;height:auto;pointer-events:none;-webkit-user-drag:none;will-change:transform}
+.sheen{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  background:linear-gradient(105deg,transparent calc(var(--lx)*100% - 16%),rgb(255 255 255/.16) calc(var(--lx)*100% - 7%),rgb(255 255 255/.42) calc(var(--lx)*100%),rgb(255 255 255/.16) calc(var(--lx)*100% + 7%),transparent calc(var(--lx)*100% + 16%));
+  mix-blend-mode:screen;opacity:0;transition:opacity .35s ease}
+.pic.lit .sheen{opacity:1}
+.head{position:absolute;width:6%;aspect-ratio:1.6;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,#fff,rgb(255 246 214/.95) 35%,rgb(255 240 190/0));box-shadow:0 0 26px 10px rgb(255 244 210/.55)}
+.beam{position:absolute;width:55%;height:34%;transform:translate(-100%,-50%);pointer-events:none;opacity:0;
+  background:linear-gradient(to left,rgb(255 244 210/.42),rgb(255 244 210/0));clip-path:polygon(0 0,100% 42%,100% 58%,0 100%);filter:blur(6px);transition:opacity .6s}
+.rear{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,rgb(255 70 50/.9),rgb(255 0 0/.4) 55%,rgb(255 0 0/0));transition:opacity .6s}
+.spots{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+.pic.parked .spots{opacity:1}
+.pic.parked .spot{pointer-events:auto}
+.spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:transparent;border-radius:50%;pointer-events:none}
+.spot::before{content:"";position:absolute;inset:15px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgb(0 0 0/.35)}
+.spot::after{content:"";position:absolute;inset:15px;border-radius:50%;border:2px solid #fff;animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.tip{position:absolute;z-index:5;transform:translate(-50%,calc(-100% - 22px));min-width:170px;max-width:230px;background:#111;color:#f4f4f2;border-radius:8px;
+  padding:10px 12px;font-size:14px;line-height:1.35;display:grid;gap:2px;pointer-events:auto;box-shadow:0 8px 24px rgb(0 0 0/.3);text-align:left}
+.tip strong{font-size:13px;opacity:.7;font-weight:600}
+.tip-go{justify-self:start;margin-top:6px;min-height:36px;padding:6px 14px;border-radius:4px;border:0;background:#f4f4f2;color:#111;font-weight:700}
+
+/* ---------- night ---------- */
+.night .beam{opacity:1}
+.night .head{opacity:.9}
+.night .rear{opacity:.7}
+.night .pic.lit .sheen{opacity:.5}
+.nightBtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:99px;border:1.5px solid currentColor;background:transparent;font-weight:600;font-size:14px}
+.nightBtn svg{width:16px;height:16px;fill:currentColor}
+.top nav{align-items:center}
+@media (max-width:420px){.top nav{gap:12px}.nightBtn span{display:none}.nightBtn{padding:6px 10px}}
+
+/* ---------- 404 smoke ---------- */
+.puff{position:absolute;width:80px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgb(120 120 120/.75),rgb(150 150 150/.35) 60%,rgb(160 160 160/0));pointer-events:none;z-index:1}
+.night .tilt{filter:brightness(.8) saturate(.92)}

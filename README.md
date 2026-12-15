@@ -12,6 +12,9 @@ This is the free demo: a static site on Netlify, with the stock kept in one data
 | `/cars/` | Every car, filtered by brand, condition and price |
 | `/cars/<slug>/` | One page per car: specs, interior photos, WhatsApp button, its own link preview |
 | `/visit/` | Address, hours, phone, map |
+| any missing page | 404: a car drives off in a puff of smoke |
+
+On every car: wheels roll as it drives, brake lights flash as it stops, a light sweeps over the paint (follows the mouse, finger or phone tilt), and tap hotspots show the engine, mileage and interior. Tapping WhatsApp blinks the headlights. A Night button switches the whole site to night, headlights on.
 
 ## Run it
 
@@ -25,7 +28,7 @@ Open http://localhost:8000.
 ## Add or change a car
 
 1. Put a side-on photo of the car with the background removed in `static/img/cars/` as a `.webp`, facing **left**.
-2. Add the car to `data/cars.json`. Each colour needs its page tones: `bg` (showcase band), `yr` (big year), `on` (text on the band), `page` (rest of the page), `deep` (Visit us band).
+2. Add the car to `data/cars.json`. Besides the colours, each photo needs `wheels` (where the wheel discs are cut from, so they can spin), `tail` and `head` (brake light and headlight spots) and `spots` (where the tap hotspots sit), all in % of the photo. Copy an existing car with a similar shape and adjust. The wheel discs themselves live in `static/img/wheels/<photo>-0.webp` (front) and `-1.webp` (rear). Each colour needs its page tones: `bg` (showcase band), `yr` (big year), `on` (text on the band), `page` (rest of the page), `deep` (Visit us band).
 3. Make its link-preview image: `pip install pillow && python3 tools/make_og.py`
 4. Commit and push. Netlify rebuilds in about a minute.
 
