@@ -8,13 +8,12 @@
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;transition:background-color .9s ease,color .6s ease}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;transition:background-color .7s ease,color .5s ease}
 a{color:inherit}
 button{font:inherit;cursor:pointer;color:inherit}
 img{max-width:100%}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:50;background:var(--cta);color:var(--cta-ink);padding:8px 12px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px var(--pad);position:relative;z-index:3}
@@ -33,15 +32,20 @@ img{max-width:100%}
 .sample{font-size:13px;opacity:.75}
 
 /* hero band shared by home and car pages */
-.show{position:relative;background:var(--ground);color:var(--on);overflow:hidden;transition:background-color .9s ease,color .6s ease}
+.show{position:relative;background:var(--ground);color:var(--on);overflow:hidden;transition:background-color .7s ease,color .5s ease}
 .stage{position:relative;display:grid;place-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding:8px 0 18px}
 .year{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(150px,44vw,460px)/.8 Anton,Impact,sans-serif;color:var(--yr);pointer-events:none;transition:color .9s ease;transform:translateY(-16%)}
+.year span{display:block}
+@media (hover:hover) and (pointer:fine){.stage{cursor:grab}.stage.dragging{cursor:grabbing}}
+.year,.car{transition:translate .35s ease-out}
+.stage.dragging .year,.stage.dragging .car{transition:none}
 .model{position:absolute;top:2%;left:0;right:0;text-align:center;font:700 clamp(18px,3.4vw,28px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em;z-index:2;margin:0}
 .model span{display:block;font:500 14px/1.4 Barlow,sans-serif;opacity:.75;letter-spacing:0}
 .car{position:relative;width:min(90vw,780px);z-index:2;margin-top:12%;will-change:transform}
 .pic{position:relative}
 .pic::after{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:8%;border-radius:50%;background:rgb(0 0 0/.28);filter:blur(8px);z-index:-1}
 .pic img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.tail{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(closest-side,rgb(255 235 220/.95),rgb(255 60 40/.95) 30%,rgb(255 0 0/.55) 60%,rgb(255 0 0/0));box-shadow:0 0 22px 8px rgb(255 30 20/.55)}
 .info{position:relative;z-index:3;padding:8px var(--pad) 26px;display:grid;gap:14px;justify-items:center;text-align:center}
 .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-weight:600;font-size:14px}
 .tags b{padding:5px 11px;border-radius:99px;border:1.5px solid currentColor;font-weight:600}

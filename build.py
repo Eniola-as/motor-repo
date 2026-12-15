@@ -17,7 +17,6 @@ DATA = json.loads((ROOT / "data" / "cars.json").read_text(encoding="utf-8"))
 S = DATA["settings"]
 BASE = os.environ.get("URL", "").rstrip("/")  # Netlify sets URL during a build
 SOLD_DAYS = 7
-GSAP = "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
 FONTS = "https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap"
 WA_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.2-.2-.2-.4-.3Z"/></svg>')
 e = lambda v: escape(str(v), quote=True)
@@ -164,7 +163,7 @@ def build_home(cars):
 {header("/")}
 <main id="main">
   <div class="stage" id="stage">
-    <div class="year" id="year" aria-hidden="true">{c['year']}</div>
+    <div class="year" aria-hidden="true"><span id="year">{c['year']}</span></div>
     <h1 class="model" id="model">{e(c['make'])} {e(c['model'])}<span>{e(c['trim'] or c['colour'])}</span></h1>
     <div class="car" id="car"><div class="pic"><img src="/img/cars/{c['img']}.webp" alt="{e(name(c))}, {e(c['colour'].lower())}" draggable="false" fetchpriority="high"></div></div>
   </div>
@@ -192,7 +191,6 @@ def build_home(cars):
 </section>
 {visit_band()}
 <script type="application/json" id="am-data">{as_json(data)}</script>
-<script src="{GSAP}" defer></script>
 <script src="/js/theme.js" defer></script>
 <script src="/js/showcase.js" defer></script>
 </body>
@@ -257,7 +255,7 @@ def build_car(car, cars):
 {header("")}
 <main id="main">
   <div class="stage">
-    <div class="year" aria-hidden="true">{c['year']}</div>
+    <div class="year" aria-hidden="true"><span>{c['year']}</span></div>
     <h1 class="model">{e(c['make'])} {e(c['model'])}<span>{e(c['trim'] or c['colour'])}</span></h1>
     <div class="car" id="car"><div class="pic"><img src="/img/cars/{c['img']}.webp" alt="{e(name(c))}, {e(c['colour'].lower())}" fetchpriority="high"></div></div>
     {stamp}
@@ -288,7 +286,6 @@ def build_car(car, cars):
 </section>
 {visit_band()}
 <script type="application/json" id="am-data">{as_json(data)}</script>
-<script src="{GSAP}" defer></script>
 <script src="/js/theme.js" defer></script>
 <script src="/js/car.js" defer></script>
 </body>
