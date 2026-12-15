@@ -1,0 +1,105 @@
+/* Adewale Motors demo. Every colour comes from the car on screen: see theme.js */
+:root{
+  --ground:#c4d1ee;--yr:#9fb3e2;--on:#0d1a3a;--bg:#dde5f6;--ink:#0d1a3a;--deep:#0d1a3a;
+  --cta:#111;--cta-ink:#fff;
+  --mute:color-mix(in srgb,var(--ink) 66%,transparent);
+  --line:color-mix(in srgb,var(--ink) 16%,transparent);
+  --pad:clamp(16px,4vw,40px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;transition:background-color .9s ease,color .6s ease}
+a{color:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
+img{max-width:100%}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:50;background:var(--cta);color:var(--cta-ink);padding:8px 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px var(--pad);position:relative;z-index:3}
+.mark{font:700 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em;text-decoration:none}
+.mark small{display:block;font:500 12px/1.2 Barlow,sans-serif;opacity:.7}
+.top nav{display:flex;gap:18px;font-weight:600;font-size:15px}
+.top nav a{text-decoration:none;padding:10px 0}
+.top nav a[aria-current=page]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+
+/* buttons */
+.btn{min-height:48px;padding:12px 22px;border-radius:4px;border:0;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.wa{background:var(--cta);color:var(--cta-ink);transition:background-color .6s ease,color .6s ease}
+.wa svg{width:22px;height:22px;flex:none;fill:#25D366}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.arrow{width:48px;height:48px;border-radius:50%;border:2px solid currentColor;background:transparent;font-size:20px;display:grid;place-items:center;text-decoration:none}
+.sample{font-size:13px;opacity:.75}
+
+/* hero band shared by home and car pages */
+.show{position:relative;background:var(--ground);color:var(--on);overflow:hidden;transition:background-color .9s ease,color .6s ease}
+.stage{position:relative;display:grid;place-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding:8px 0 18px}
+.year{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(150px,44vw,460px)/.8 Anton,Impact,sans-serif;color:var(--yr);pointer-events:none;transition:color .9s ease;transform:translateY(-16%)}
+.model{position:absolute;top:2%;left:0;right:0;text-align:center;font:700 clamp(18px,3.4vw,28px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em;z-index:2;margin:0}
+.model span{display:block;font:500 14px/1.4 Barlow,sans-serif;opacity:.75;letter-spacing:0}
+.car{position:relative;width:min(90vw,780px);z-index:2;margin-top:12%;will-change:transform}
+.pic{position:relative}
+.pic::after{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:8%;border-radius:50%;background:rgb(0 0 0/.28);filter:blur(8px);z-index:-1}
+.pic img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.info{position:relative;z-index:3;padding:8px var(--pad) 26px;display:grid;gap:14px;justify-items:center;text-align:center}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-weight:600;font-size:14px}
+.tags b{padding:5px 11px;border-radius:99px;border:1.5px solid currentColor;font-weight:600}
+.price{font:700 clamp(26px,6vw,40px)/1 "Barlow Condensed",sans-serif}
+.price small{font:500 15px Barlow,sans-serif;opacity:.75;margin-left:6px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.nav2{display:flex;align-items:center;gap:14px;font-weight:600;font-size:15px}
+.sw{display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px;font-weight:600;min-height:44px}
+.sw[hidden]{display:none}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid currentColor;padding:0;background:var(--d);box-shadow:inset 0 0 0 3px var(--ground)}
+.sw button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:3px}
+.stamp{position:absolute;z-index:4;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);border:4px solid #c0141c;color:#c0141c;font:400 clamp(40px,9vw,84px)/1 Anton,sans-serif;padding:4px 18px;background:rgb(255 255 255/.75)}
+@media (max-width:700px){.car{margin-top:44%;width:90vw}.year{font-size:47vw;transform:translateY(-12%)}}
+
+/* sections */
+.wrap{max-width:1240px;margin:0 auto;padding:56px var(--pad)}
+h1,h2{font:700 clamp(32px,6vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+
+/* car tiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.tile{border-radius:16px;padding:14px 16px 16px;display:grid;gap:2px;color:var(--c-on);background:var(--c-bg);position:relative;overflow:hidden;min-height:190px;text-decoration:none}
+.tile[hidden]{display:none}
+.tile .y{position:absolute;right:-6px;top:-14px;font:400 92px/1 Anton,sans-serif;color:var(--c-yr)}
+.tile .pic{width:88%;margin:26px 0 8px}
+.tile strong{position:relative;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+.tile span{position:relative;font-size:14px;opacity:.85}
+.tile .sold{position:absolute;top:12px;left:12px;background:#c0141c;color:#fff;font-weight:700;font-size:13px;padding:2px 8px;border-radius:3px;opacity:1}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:0 0 20px}
+.filters label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.filters select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:4px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-weight:600;margin:0 0 14px}
+.empty{padding:30px 0;color:var(--mute)}
+
+/* car page */
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none;padding:10px 0}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 28px}
+.specs div{background:var(--bg);padding:12px 14px;transition:background-color .9s ease}
+.specs dt{font-size:13px;color:var(--mute)}
+.specs dd{margin:0;font-weight:600;font-size:17px}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}
+.shots figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+@media (max-width:620px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* visit band and footer */
+.visit{background:var(--deep);color:#ecebe8;transition:background-color .9s ease}
+.visit .in{max-width:1240px;margin:0 auto;padding:56px var(--pad);display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.visit p{max-width:52ch}
+.visit .wa{--cta:#f4f4f2;--cta-ink:#111}
+.visit dl{margin:0;display:grid;gap:14px}
+.visit dt{color:rgb(236 235 232/.65);font-size:14px}
+.visit dd{margin:0;font-size:18px;font-weight:600}
+.foot{max-width:1240px;margin:0 auto;padding:0 var(--pad) 32px;color:rgb(236 235 232/.65);font-size:14px}
+.foot a{color:inherit}
