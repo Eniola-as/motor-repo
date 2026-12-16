@@ -165,7 +165,7 @@ def lot_json(cars):
     return as_json([{k: c[k] for k in keep if k in c} for c in cars])
 
 
-def card(car, sold):
+def card(car, sold, k=None):
     """A car tile for the All cars, car, saved and compare pages: the car on it can roll,
     plus save, compare and colour buttons that sit outside the link."""
     c0 = car["colours"][0]
@@ -185,7 +185,7 @@ def card(car, sold):
             f'data-price="{car["price"]}" data-year="{car["year"]}" data-km="{km_num(car)}" '
             f'data-colours="{e("|".join(o["colour"] for o in car["colours"]))}" '
             f'style="--c-bg:{c0["bg"]};--c-yr:{c0["yr"]};--c-on:{c0["on"]}">'
-            f'<a class="tile-a" href="/cars/{slug}/">'
+            f'<a class="tile-a" href="/cars/{slug}/"{f' data-k="{k}"' if k is not None else ""}>'
             f'<span class="y" aria-hidden="true">{car["year"]}</span>'
             f'{"<span class=sold>Sold</span>" if sold else ""}'
             f'<div class="pic" data-r="{radii}" style="view-transition-name:car-{slug}"><div class="tilt">'
@@ -263,11 +263,14 @@ def build_home(cars):
 <section class="wrap" aria-labelledby="lotH">
   <h2 id="lotH">Every car on the lot</h2>
   <p class="lead">Tap one to bring it to the front, or <a href="/cars/">see them all with filters</a>.</p>
-  <div class="grid">{"".join(tile(x, x.get("_sold"), k) for k, x in enumerate(feat))}</div>
+  <div class="grid">{"".join(card(x, x.get("_sold"), k) for k, x in enumerate(feat))}</div>
 </section>
 {visit_band()}
+{dock()}
+<script type="application/json" id="am-lot">{lot_json(cars)}</script>
 <script type="application/json" id="am-data">{as_json(data)}</script>
 <script src="/js/theme.js" defer></script>
+<script src="/js/lot.js" defer></script>
 <script src="/js/showcase.js" defer></script>
 </body>
 </html>

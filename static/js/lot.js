@@ -199,5 +199,11 @@
 
   window.AM = window.AM || {};
   AM.lot = L;
-  document.addEventListener('DOMContentLoaded', () => L.wire());
+  document.addEventListener('DOMContentLoaded', () => {
+    L.wire();
+    // phones: keep the compare tray off the big car's buttons while they're on screen
+    const acts = document.querySelector('.show[data-has-car] .acts');
+    if (acts && 'IntersectionObserver' in window)
+      new IntersectionObserver(([en]) => document.body.classList.toggle('hero-on', en.isIntersecting)).observe(acts);
+  });
 })();
