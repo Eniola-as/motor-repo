@@ -99,6 +99,7 @@ def head(title, desc, theme, path, og=None, keep_saved=False):
 <link href="{FONTS}" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
 <style>{theme_css(theme)}</style>
+<script>addEventListener('pagereveal',function(v){{if(v.viewTransition)document.documentElement.classList.add('vt')}})</script>
 {saved}</head>
 """
 
@@ -106,6 +107,8 @@ def head(title, desc, theme, path, og=None, keep_saved=False):
 def header(current):
     links = [("/cars/", "All cars"), ("/visit/", "Visit us")]
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == current else ""}>{t}</a>' for h, t in links)
+    nav += (f'<a class="savedLink" href="/saved/"{" aria-current=page" if current == "/saved/" else ""} aria-label="Saved cars">'
+            f'{HEART}<span class="lbl">Saved</span><b id="savedN" hidden></b></a>')
     night = f'<button class="nightBtn" id="nightBtn" type="button" aria-pressed="false" aria-label="Night mode">{MOON}<span>Night</span></button>'
     return (f'<a class="skip" href="#main">Skip to content</a>\n<header class="top">'
             f'<a class="mark" href="/">{e(S["name"])}<small>{e(S["tagline"])}</small></a><nav>{nav}{night}</nav></header>')
@@ -145,16 +148,72 @@ def tile(car, sold, k=None):
 
 
 MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a8.5 8.5 0 1 0 11.5 11.5Z"/></svg>'
+HEART = ('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.4 1.1 4.8 2.8C13.4 5.1 14.8 4 16.8 4'
+         'c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4Z"/></svg>')
+SCALE = ('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 21h14M4 8h16M6 8l-3 7a3.5 3.5 0 0 0 6 0L6 8Zm12 0-3 7a3.5 3.5 0 0 0 6 0l-3-7Z"/></svg>')
+SHARE = ('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>')
+KEY = ('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3m-4 4 3 3m-5.5-.5 2 2"/></svg>')
 
 
-def pic_html(c, alt=""):
+def km_num(c):
+    return int("".join(ch for ch in c["km"] if ch.isdigit()) or 0)
+
+
+def lot_json(cars):
+    """Everything the browser needs to draw cards, saved lists and the compare table."""
+    keep = ("slug", "make", "model", "trim", "year", "cond", "price", "km", "trans", "engine", "fuel", "colours", "_sold")
+    return as_json([{k: c[k] for k in keep if k in c} for c in cars])
+
+
+def card(car, sold):
+    """A car tile for the All cars, car, saved and compare pages: the car on it can roll,
+    plus save, compare and colour buttons that sit outside the link."""
+    c0 = car["colours"][0]
+    slug = car["slug"]
+    extra = f' · {len(car["colours"])} colours' if len(car["colours"]) > 1 else ""
+    wheels = "".join(f'<img class="wheel" src="/img/wheels/{c0["img"]}-{k}.webp" alt="" loading="lazy" '
+                     f'style="left:{b[0]}%;top:{b[1]}%;width:{b[2]}%">' for k, b in enumerate(c0.get("wheels", [])))
+    t = c0["tail"]
+    radii = ",".join(str(w[3]) for w in c0.get("wheels", []))
+    dots = ""
+    if len(car["colours"]) > 1:
+        dots = '<div class="tdots">' + "".join(
+            f'<button type="button" data-i="{k}" style="--d:{o["dot"]}" aria-label="Show in {e(o["colour"].lower())}" '
+            f'aria-pressed="{"true" if k == 0 else "false"}"></button>' for k, o in enumerate(car["colours"])) + "</div>"
+    who = f'{car["make"]} {car["model"]}'
+    return (f'<div class="tile card" data-slug="{slug}" data-brand="{e(car["make"])}" data-cond="{e(car["cond"])}" '
+            f'data-price="{car["price"]}" data-year="{car["year"]}" data-km="{km_num(car)}" '
+            f'data-colours="{e("|".join(o["colour"] for o in car["colours"]))}" '
+            f'style="--c-bg:{c0["bg"]};--c-yr:{c0["yr"]};--c-on:{c0["on"]}">'
+            f'<a class="tile-a" href="/cars/{slug}/">'
+            f'<span class="y" aria-hidden="true">{car["year"]}</span>'
+            f'{"<span class=sold>Sold</span>" if sold else ""}'
+            f'<div class="pic" data-r="{radii}" style="view-transition-name:car-{slug}"><div class="tilt">'
+            f'<img class="body" src="/img/cars/{c0["img"]}.webp" alt="" loading="lazy" decoding="async">{wheels}</div>'
+            f'<i class="rear" style="left:{t[0]}%;top:{t[1]}%;width:{t[2]}%;height:{t[3]}%"></i></div>'
+            f'<strong>{e(who)}</strong>'
+            f'<span class="meta">{car["year"]} · {e(car["cond"])} · {e(car["km"])} · {naira(car["price"])}{extra}</span></a>'
+            f'<div class="tools">'
+            f'<button type="button" class="tbtn" data-save="{slug}" aria-pressed="false" aria-label="Save {e(who)}">{HEART}</button>'
+            f'<button type="button" class="tbtn" data-cmp="{slug}" aria-pressed="false" aria-label="Compare {e(who)}">{SCALE}</button>'
+            f'</div>{dots}</div>')
+
+
+def dock(ctabar=""):
+    """Fixed bottom area: the compare tray, and on car pages the phone price bar."""
+    return (f'<div class="dock" id="dock"><div class="tray" id="tray" hidden aria-label="Cars to compare"></div>{ctabar}</div>'
+            '<div class="toast" id="toast" role="status" aria-live="polite"></div>')
+
+
+def pic_html(c, alt="", vt=""):
     """The car picture: body, rolling wheels, paint shine, lights, hotspot layer. Mirrors AM.picHTML."""
     src = f"/img/cars/{c['img']}.webp"
     wheels = "".join(f'<img class="wheel" src="/img/wheels/{c["img"]}-{k}.webp" alt="" draggable="false" '
                      f'style="left:{b[0]}%;top:{b[1]}%;width:{b[2]}%">' for k, b in enumerate(c.get("wheels", [])))
     hx, hy = c["head"]
     t = c["tail"]
-    return (f'<div class="pic"><div class="tilt"><img class="body" src="{src}" alt="{e(alt)}" draggable="false" fetchpriority="high">{wheels}'
+    vt_style = f' style="view-transition-name:{vt}"' if vt else ""
+    return (f'<div class="pic"{vt_style}><div class="tilt"><img class="body" src="{src}" alt="{e(alt)}" draggable="false" fetchpriority="high">{wheels}'
             f'<i class="sheen" style="-webkit-mask-image:url({src});mask-image:url({src})"></i></div>'
             f'<i class="beam" style="left:{hx}%;top:{hy}%"></i><i class="head" style="left:{hx}%;top:{hy}%"></i>'
             f'<i class="rear" style="left:{t[0]}%;top:{t[1]}%;width:{t[2]}%;height:{t[3]}%"></i><div class="spots"></div></div>')
@@ -218,29 +277,52 @@ def build_home(cars):
 def build_cars(cars):
     brands = sorted({c["make"] for c in cars})
     conds = [x for x in ("Brand new", "Tokunbo", "Nigerian used") if any(c["cond"] == x for c in cars)]
-    opts = "".join(f'<option value="{e(b)}">{e(b)}</option>' for b in brands)
-    chips = '<button type="button" data-v="" aria-pressed="true">All</button>' + "".join(
-        f'<button type="button" data-v="{e(x)}" aria-pressed="false">{e(x)}</button>' for x in conds)
-    desc = f"All {len(cars)} cars at {S['name']}, Lagos: filter by brand, condition and price."
+    dots = {}
+    for c in cars:
+        for o in c["colours"]:
+            dots.setdefault(o["colour"], o["dot"])
+
+    def group(key, label, values, dot=False):
+        btns = "".join(f'<button type="button" data-v="{e(v)}" aria-pressed="false">'
+                       f'{f"<i style=--d:{dots[v]}></i>" if dot else ""}{e(v)}</button>' for v in values)
+        return f'<fieldset class="fgroup"><legend>{label}</legend><div class="chips" data-key="{key}">{btns}</div></fieldset>'
+
+    desc = f"All {len(cars)} cars at {S['name']}, Lagos: filter by brand, condition, colour and price, then save or compare."
     return head(f"All cars · {S['name']}", desc, cars[0]["colours"][0], "/cars/", og=cars[0]["slug"], keep_saved=True) + f"""<body>
 <div class="show">{header("/cars/")}</div>
 <main id="main" class="wrap">
   <h1>All cars</h1>
-  <p class="lead">Tokunbo and brand new, all on the lot in Lagos. Prices are negotiable unless marked "Call for price".</p>
-  <div class="filters">
-    <label>Brand<select id="brand"><option value="">All brands</option>{opts}</select></label>
-    <label>Price<select id="price">
-      <option value="">Any price</option><option value="0-20">Under ₦20m</option><option value="20-50">₦20m to ₦50m</option>
-      <option value="50-">Over ₦50m</option><option value="call">Call for price</option></select></label>
-    <div class="chips" id="cond" role="group" aria-label="Condition">{chips}</div>
+  <p class="lead">Tokunbo and brand new, all on the lot in Lagos. Prices are negotiable unless marked "Call for price".
+  Tap ♡ to save a car, or the scales to compare up to three.</p>
+  <div class="fbar" id="fbar">
+    <p class="count" id="count" aria-live="polite">{len(cars)} cars</p>
+    <div class="applied" id="applied" aria-label="Filters in use"></div>
+    <button class="btn ghost fopen" id="fopen" type="button" aria-controls="filters" aria-expanded="false">Filter &amp; sort<b id="fn" hidden></b></button>
   </div>
-  <p class="count" id="count" aria-live="polite">{len(cars)} cars</p>
-  <div class="grid">{"".join(tile(x, x.get("_sold")) for x in cars)}</div>
+  <div class="filters" id="filters">
+    <div class="fhead"><strong>Filter &amp; sort</strong><button type="button" class="x" id="fclose" aria-label="Close">×</button></div>
+    <div class="fbody">
+      <label class="fsel">Sort<select id="sort">
+        <option value="">Featured</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option>
+        <option value="year">Newest first</option><option value="km">Lowest mileage</option></select></label>
+      <label class="fsel">Price<select id="price">
+        <option value="">Any price</option><option value="0-20">Under ₦20m</option><option value="20-50">₦20m to ₦50m</option>
+        <option value="50-">Over ₦50m</option><option value="call">Call for price</option></select></label>
+      {group("brand", "Brand", brands)}
+      {group("cond", "Condition", conds)}
+      {group("colour", "Colour", sorted(dots), dot=True)}
+    </div>
+    <div class="ffoot"><button type="button" class="btn ghost" id="fclear">Clear all</button><button type="button" class="btn wa" id="fshow">Show cars</button></div>
+  </div>
+  <div class="grid" id="grid">{"".join(card(x, x.get("_sold")) for x in cars)}</div>
   <div class="empty" id="empty" hidden>No car matches those filters. <button class="btn ghost" id="reset" type="button">Clear filters</button></div>
   <p class="sample">{e(S['sample_note'])}</p>
 </main>
 {visit_band()}
+{dock()}
+<script type="application/json" id="am-lot">{lot_json(cars)}</script>
 <script src="/js/theme.js" defer></script>
+<script src="/js/lot.js" defer></script>
 <script src="/js/cars.js" defer></script>
 </body>
 </html>
@@ -260,14 +342,39 @@ def build_car(car, cars):
     specs = [("Year", c["year"]), ("Mileage", c["km"]), ("Condition", c["cond"]), ("Transmission", c["trans"]),
              ("Engine", c["engine"]), ("Fuel", c["fuel"]), ("Colour", c["colour"]), ("Location", "Lagos")]
     spec_html = "".join(f'<div><dt>{k}</dt><dd{" id=specColour" if k == "Colour" else ""}>{e(v)}</dd></div>' for k, v in specs)
-    shots = "".join(f'<figure><img src="/img/interior/{s["img"]}.webp" alt="{e(s["label"])}" loading="lazy" width="800" height="600">'
-                    f'<figcaption>{e(s["label"])}</figcaption></figure>' for s in S["interiors"])
-    others = [x for x in cars if x["slug"] != car["slug"]][:3]
+    who = f"{c['make']} {c['model']}"
+
+    # condition report and features
+    marks = {"ok": ("✓", "Checked"), "warn": ("!", "Worth knowing")}
+    report = "".join(f'<li class="r-{s}"><span class="mk" aria-label="{marks[s][1]}">{marks[s][0]}</span>'
+                     f'<div><strong>{e(lbl)}</strong><span>{e(txt)}</span></div></li>' for lbl, s, txt in car.get("report", []))
+    feats = "".join(f'<div class="fcol"><h3>{e(g)}</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in items)}</ul></div>'
+                    for g, items in car.get("features", {}).items())
+
+    # photos: the car itself, then the interior shots
+    photos = [{"src": f"/img/cars/{c['img']}.webp", "alt": f"{name(c)}, side view", "label": "Outside", "ext": True}] + [
+        {"src": f"/img/interior/{s['img']}.webp", "alt": s["label"], "label": s["label"]} for s in S["interiors"]]
+    gal = "".join(f'<button type="button" class="g{" g-ext" if p.get("ext") else ""}" data-i="{k}" aria-label="Open photo: {e(p["label"])}">'
+                  f'<img src="{p["src"]}" alt="{e(p["alt"])}" loading="lazy"{"" if p.get("ext") else " width=800 height=600"}>'
+                  f'<span>{e(p["label"])}</span></button>' for k, p in enumerate(photos))
+    thumbs = "".join(f'<button type="button" data-i="{k}" aria-label="Photo {k + 1}: {e(p["label"])}"><img src="{p["src"]}" alt=""></button>'
+                     for k, p in enumerate(photos))
+
+    # similar cars: same make or condition and a close price score highest
+    def score(x):
+        s = (3 if x["make"] == car["make"] else 0) + (2 if x["cond"] == car["cond"] else 0)
+        if x["price"] and car["price"]:
+            s += max(0, 2 - abs(x["price"] - car["price"]) / car["price"] * 2)
+        return s
+    similar = sorted((x for x in cars if x["slug"] != car["slug"]), key=score, reverse=True)[:3]
+
     stamp = '<div class="stamp" aria-label="Sold">SOLD</div>' if car.get("_sold") else ""
-    repaint_note = any(o.get("repainted") for o in car["colours"])
-    data = {"settings": {"phone_wa": S["phone_wa"]}, "car": car}
+    data = {"settings": {"phone_wa": S["phone_wa"], "name": S["name"]}, "car": car}
     title = f"{name(c)}{' ' + c['trim'] if c['trim'] else ''} for sale in Lagos · {S['name']}"
     desc = f"{name(c)} {c['trim']}, {c['cond'].lower()}, {c['km']}, {c['trans'].lower()}. {naira(c['price'])}. WhatsApp {S['name']} in Lagos."
+    wa = e(wa_link(c, c['colour'] if many else ''))
+    ctabar = (f'<div class="ctabar" id="ctabar" aria-hidden="true"><div><strong>{e(who)}</strong><span>{naira(c["price"])}</span></div>'
+              f'<a class="btn wa js-wa" href="{wa}" rel="noopener" tabindex="-1">{WA_ICON}Still available?</a></div>')
     return head(title, desc, car["colours"][0], f"/cars/{car['slug']}/", og=car["slug"]) + f"""<body>
 <section class="show" id="show" data-has-car>
 {header("")}
@@ -275,16 +382,21 @@ def build_car(car, cars):
   <div class="stage">
     <div class="year" aria-hidden="true"><span>{c['year']}</span></div>
     <h1 class="model">{e(c['make'])} {e(c['model'])}<span>{e(c['trim'] or c['colour'])}</span></h1>
-    <div class="car" id="car">{pic_html(c, name(c) + ', ' + c['colour'].lower())}</div>
+    <div class="car" id="car">{pic_html(c, name(c) + ', ' + c['colour'].lower(), vt="car-" + car["slug"])}</div>
     {stamp}
   </div>
   <div class="info">
     {sw}
     <div class="tags">{tags}</div>
     <div class="price">{price}</div>
-    <div class="acts">
-      <a class="btn wa js-wa" href="{e(wa_link(c, c['colour'] if many else ''))}" rel="noopener">{WA_ICON}WhatsApp us about this car</a>
-      <a class="btn ghost" href="/cars/">All cars</a>
+    <div class="acts" id="acts">
+      <a class="btn wa js-wa" href="{wa}" rel="noopener">{WA_ICON}Is it still available?</a>
+      <button class="btn ghost" id="tdOpen" type="button">{KEY}Book a test drive</button>
+    </div>
+    <div class="minis">
+      <button type="button" class="mini" data-save="{car['slug']}" aria-pressed="false">{HEART}<span>Save</span></button>
+      <button type="button" class="mini" data-cmp="{car['slug']}" aria-pressed="false">{SCALE}<span>Compare</span></button>
+      <button type="button" class="mini" id="share">{SHARE}<span>Share</span></button>
     </div>
     <p class="sample" id="repaint"{'' if car['colours'][0].get('repainted') else ' hidden'}>This colour is a digitally repainted stock photo.</p>
   </div>
@@ -294,18 +406,102 @@ def build_car(car, cars):
   <a class="back" href="/cars/">← All cars</a>
   <h2 id="specH">The details</h2>
   <dl class="specs">{spec_html}</dl>
-  <h2 id="inside">Inside</h2>
-  <p class="lead">Interior photos are stock shots shared by every sample car; each real car gets its own.</p>
-  <div class="shots">{shots}</div>
+  <div class="two">
+    <div>
+      <h2 id="reportH">Condition report</h2>
+      <ul class="report">{report}</ul>
+      <p class="sample">Sample report. Each real car gets its own after our mechanic checks it.</p>
+    </div>
+    <div>
+      <h2 id="featH">What it comes with</h2>
+      <div class="feats">{feats}</div>
+      <p class="sample">Sample list. Ask us to confirm any feature on the actual car.</p>
+    </div>
+  </div>
+  <h2 id="inside">Photos</h2>
+  <p class="lead">Tap a photo to see it full screen and zoom in. Interior shots are stock photos shared by every sample car.</p>
+  <div class="gallery" id="gallery">{gal}</div>
 </section>
-<section class="wrap" aria-labelledby="moreH" style="padding-top:0">
-  <h2 id="moreH">More on the lot</h2>
-  <div class="grid">{"".join(tile(x, x.get("_sold")) for x in others)}</div>
+<section class="wrap" aria-labelledby="simH" style="padding-top:0">
+  <h2 id="simH">Similar cars</h2>
+  <div class="grid">{"".join(card(x, x.get("_sold")) for x in similar)}</div>
+</section>
+<section class="wrap" id="recentBox" aria-labelledby="recH" style="padding-top:0" hidden>
+  <h2 id="recH">You looked at</h2>
+  <div class="grid" id="recent"></div>
 </section>
 {visit_band()}
+{dock(ctabar)}
+<dialog class="sheetd" id="td" aria-labelledby="tdH">
+  <div class="fhead"><strong id="tdH">Book a test drive</strong><button type="button" class="x" id="tdClose" aria-label="Close">×</button></div>
+  <p>Pick a day and a time. We reply on WhatsApp to confirm. We're open {e(S['hours'])}.</p>
+  <fieldset class="fgroup"><legend>Day</legend><div class="chips" id="tdDay"></div></fieldset>
+  <fieldset class="fgroup"><legend>Time</legend><div class="chips" id="tdTime">
+    <button type="button" data-v="in the morning" aria-pressed="true">Morning</button>
+    <button type="button" data-v="around midday" aria-pressed="false">Midday</button>
+    <button type="button" data-v="in the afternoon" aria-pressed="false">Afternoon</button></div></fieldset>
+  <a class="btn wa" id="tdGo" href="#" rel="noopener">{WA_ICON}Send on WhatsApp</a>
+</dialog>
+<dialog class="lb" id="lb" aria-label="Photos">
+  <div class="lb-top"><span id="lbN"></span><span class="lb-hint">Pinch or double-tap to zoom</span><button type="button" class="x" id="lbX" aria-label="Close photos">×</button></div>
+  <div class="lb-view" id="lbView"><div class="lb-track" id="lbTrack"></div></div>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next photo">›</button>
+  <div class="lb-thumbs" id="lbThumbs">{thumbs}</div>
+</dialog>
 <script type="application/json" id="am-data">{as_json(data)}</script>
+<script type="application/json" id="am-lot">{lot_json(cars)}</script>
 <script src="/js/theme.js" defer></script>
+<script src="/js/lot.js" defer></script>
 <script src="/js/car.js" defer></script>
+</body>
+</html>
+"""
+
+
+def build_saved(cars):
+    desc = f"The cars you saved at {S['name']}. Send the list to us on WhatsApp or compare them."
+    return head(f"Saved cars · {S['name']}", desc, cars[0]["colours"][0], "/saved/", keep_saved=True) + f"""<body>
+<div class="show">{header("/saved/")}</div>
+<main id="main" class="wrap">
+  <h1>Saved cars</h1>
+  <p class="lead" id="savedLead">Cars you tap ♡ on stay here on this phone or computer.</p>
+  <div class="acts left" id="savedActs" hidden>
+    <a class="btn wa" id="savedWa" href="#" rel="noopener">{WA_ICON}Send my list on WhatsApp</a>
+    <button class="btn ghost" id="savedCmp" type="button">{SCALE}Compare these</button>
+  </div>
+  <div class="grid" id="savedGrid"></div>
+  <div class="empty" id="savedEmpty" hidden>Nothing saved yet. Tap ♡ on any car to keep it here. <a class="btn ghost" href="/cars/">See all cars</a></div>
+</main>
+{visit_band()}
+{dock()}
+<script type="application/json" id="am-lot">{lot_json(cars)}</script>
+<script type="application/json" id="am-data">{as_json({"settings": {"phone_wa": S["phone_wa"]}})}</script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/lot.js" defer></script>
+<script src="/js/saved.js" defer></script>
+</body>
+</html>
+"""
+
+
+def build_compare(cars):
+    desc = f"Compare up to three cars from {S['name']} side by side."
+    return head(f"Compare cars · {S['name']}", desc, cars[0]["colours"][0], "/compare/", keep_saved=True) + f"""<body>
+<div class="show">{header("")}</div>
+<main id="main" class="wrap">
+  <h1>Compare</h1>
+  <p class="lead" id="cmpLead">Up to three cars side by side. Rows where they differ are marked.</p>
+  <label class="onlyDiff"><input type="checkbox" id="onlyDiff"> Show only the differences</label>
+  <div class="cmpWrap" id="cmpWrap"></div>
+  <div class="empty" id="cmpEmpty" hidden>Pick two or three cars to compare. Tap the scales on any car. <a class="btn ghost" href="/cars/">See all cars</a></div>
+</main>
+{visit_band()}
+<script type="application/json" id="am-lot">{lot_json(cars)}</script>
+<script type="application/json" id="am-data">{as_json({"settings": {"phone_wa": S["phone_wa"]}})}</script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/lot.js" defer></script>
+<script src="/js/compare.js" defer></script>
 </body>
 </html>
 """
@@ -376,6 +572,8 @@ def main():
     for car in cars:
         page(f"/cars/{car['slug']}/", build_car(car, cars))
     page("/visit/", build_visit(cars))
+    page("/saved/", build_saved(cars))
+    page("/compare/", build_compare(cars))
     page("/404.html", build_404(cars))
     sitemap(cars)
     print(f"Built {len(cars)} car pages into {DIST}")

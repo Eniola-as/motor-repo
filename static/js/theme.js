@@ -48,6 +48,17 @@
       AM.apply(AM.current || AM.saved());
     },
 
+    // the number of saved cars, next to "Saved" in the header
+    savedCount() {
+      const b = document.getElementById('savedN');
+      if (!b) return;
+      let n = 0;
+      try { n = (JSON.parse(localStorage.getItem('am-saved')) || []).length; } catch (e) {}
+      if (AM.lot) n = AM.lot.saved().length;
+      b.hidden = !n; b.textContent = n;
+      b.parentElement.setAttribute('aria-label', n ? `Saved cars: ${n}` : 'Saved cars');
+    },
+
     naira(n) { return n ? '₦' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'm' : 'Call for price'; },
     name(c) { return `${c.year} ${c.make} ${c.model}`; },
     wa(phone, car, colour) {
@@ -141,7 +152,7 @@
       g.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
       pic.append(g);
       g.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }],
-        { duration: 900, delay, easing: 'ease-out', fill: 'backwards' }).finished.then(() => g.remove());
+        { duration: 900, delay, easing: 'ease-out', fill: 'backwards' }).finished.then(() => g.remove(), () => g.remove());
     },
     // headlights blink twice (used when someone taps WhatsApp)
     flash(pic) {
@@ -226,6 +237,7 @@
       b.querySelector('span').textContent = AM.night ? 'Day' : 'Night';
       b.addEventListener('click', () => AM.setNight(!AM.night));
     }
+    AM.savedCount();
     // pages without a car of their own keep the colour of the last car viewed
     if (!document.querySelector('[data-has-car]')) AM.apply(AM.saved());
     // tapping WhatsApp blinks the headlights first
@@ -239,5 +251,5 @@
       setTimeout(() => { location.href = a.href; }, 480);
     });
   });
-  window.AM = AM;
+  window.AM = AM;   // theme.js loads first on every page; lot.js adds AM.lot
 })();

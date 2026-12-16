@@ -41,3 +41,18 @@ Netlify reads `netlify.toml`: build command `python3 build.py`, publish folder `
 ## Credits
 
 Car and interior photos: [Pexels](https://www.pexels.com) (free licence). The red and black Lexus NX are digitally repainted from the blue photo. Business name, address, number, stock and prices are placeholders.
+
+## Browsing, saving and comparing
+
+- **All cars** (`/cars/`): pick several brands, conditions and colours at once, a price band and a sort.
+  Filters show as chips you can tap off, and they live in the address so a filtered list can be shared.
+  On phones the filters open as a sheet from a bar that stays at the top. Cards slide to their new places.
+- **Cards**: the car rolls forward on hover and drives in the first time it scrolls into view.
+  ♡ saves it, the scales add it to compare (three at most), colour dots show other paints.
+- **Car pages**: a tapped card grows into the big car (view transitions). "Is it still available?",
+  test drive booking by WhatsApp, save, compare, share, condition report, features, a full-screen
+  photo viewer (swipe, pinch or double-tap to zoom), a price bar on phones, similar cars and the cars you looked at.
+- **Saved** (`/saved/`) sends the whole list in one WhatsApp message. **Compare** (`/compare/?cars=a,b,c`)
+  marks the rows that differ and the best price, year and mileage.
+- Saved, compare and recently viewed are kept in the visitor's browser (localStorage). Nothing is sent anywhere.
+- `features` and `report` in `data/cars.json` are samples (`tools/add_samples.py`); replace them per car.
