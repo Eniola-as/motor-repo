@@ -561,6 +561,41 @@ def sitemap(cars):
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
 
 
+def security_headers():
+    """Write dist/_headers for Netlify. The content policy allows only this site's own scripts plus the
+    exact inline scripts the build wrote (by hash), so a script slipped into a page would not run."""
+    import base64, hashlib, re
+    inline = set()
+    for f in DIST.rglob("*.html"):
+        for attrs, body in re.findall(r"<script([^>]*)>(.*?)</script>", f.read_text(encoding="utf-8"), re.S):
+            if "src=" not in attrs and "application/json" not in attrs and body.strip():
+                inline.add("'sha256-" + base64.b64encode(hashlib.sha256(body.encode()).digest()).decode() + "'")
+    csp = "; ".join([
+        "default-src 'self'",
+        "script-src 'self' " + " ".join(sorted(inline)),
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",   # per-car colours are set inline
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data:",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'self'",
+        "upgrade-insecure-requests",
+    ])
+    rules = {
+        "Content-Security-Policy": csp,
+        "X-Frame-Options": "SAMEORIGIN",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), "
+                              "accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Resource-Policy": "same-site",
+    }
+    (DIST / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in rules.items()), encoding="utf-8")
+
+
 def main():
     today = date.fromisoformat(os.environ["BUILD_DATE"]) if os.environ.get("BUILD_DATE") else date.today()
     cars = []
@@ -580,6 +615,7 @@ def main():
     page("/compare/", build_compare(cars))
     page("/404.html", build_404(cars))
     sitemap(cars)
+    security_headers()
     print(f"Built {len(cars)} car pages into {DIST}")
 
 
