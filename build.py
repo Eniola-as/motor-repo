@@ -17,7 +17,6 @@ DATA = json.loads((ROOT / "data" / "cars.json").read_text(encoding="utf-8"))
 S = DATA["settings"]
 BASE = os.environ.get("URL", "").rstrip("/")  # Netlify sets URL during a build
 SOLD_DAYS = 7
-FONTS = "https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap"
 WA_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.2-.2-.2-.4-.3Z"/></svg>')
 e = lambda v: escape(str(v), quote=True)
 
@@ -94,9 +93,9 @@ def head(title, desc, theme, path, og=None, keep_saved=False):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
 {og_tags}<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="{FONTS}" rel="stylesheet">
+<link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/site.css">
 <style>{theme_css(theme)}</style>
 <script>addEventListener('pagereveal',function(v){{if(v.viewTransition)document.documentElement.classList.add('vt')}})</script>
@@ -573,8 +572,8 @@ def security_headers():
     csp = "; ".join([
         "default-src 'self'",
         "script-src 'self' " + " ".join(sorted(inline)),
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",   # per-car colours are set inline
-        "font-src 'self' https://fonts.gstatic.com",
+        "style-src 'self' 'unsafe-inline'",   # per-car colours are set inline
+        "font-src 'self'",
         "img-src 'self' data:",
         "connect-src 'self'",
         "object-src 'none'",
@@ -592,6 +591,7 @@ def security_headers():
                               "accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()",
         "Cross-Origin-Opener-Policy": "same-origin",
         "Cross-Origin-Resource-Policy": "same-site",
+        "Cross-Origin-Embedder-Policy": "require-corp",   # fine: fonts, images and scripts all come from this site
     }
     (DIST / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in rules.items()), encoding="utf-8")
 
