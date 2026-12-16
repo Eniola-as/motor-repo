@@ -336,3 +336,5 @@ body.has-tray .toast{bottom:96px}
 @media (max-width:420px){.top{padding:12px 14px;gap:8px}.mark{font-size:19px}.mark small{font-size:11px}.top nav{gap:12px;font-size:14px}.nightBtn{min-height:36px}}
 /* phones: the compare tray waits until the main buttons scroll away, so it never covers them */
 @media (max-width:700px){body.hero-on .tray{display:none}}
+/* anything the scripts hide stays hidden, whatever display a component sets */
+[hidden]{display:none !important}
