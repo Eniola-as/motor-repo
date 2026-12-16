@@ -181,11 +181,12 @@ def card(car, sold, k=None):
             f'<button type="button" data-i="{k}" style="--d:{o["dot"]}" aria-label="Show in {e(o["colour"].lower())}" '
             f'aria-pressed="{"true" if k == 0 else "false"}"></button>' for k, o in enumerate(car["colours"])) + "</div>"
     who = f'{car["make"]} {car["model"]}'
+    dk = f' data-k="{k}"' if k is not None else ""
     return (f'<div class="tile card" data-slug="{slug}" data-brand="{e(car["make"])}" data-cond="{e(car["cond"])}" '
             f'data-price="{car["price"]}" data-year="{car["year"]}" data-km="{km_num(car)}" '
             f'data-colours="{e("|".join(o["colour"] for o in car["colours"]))}" '
             f'style="--c-bg:{c0["bg"]};--c-yr:{c0["yr"]};--c-on:{c0["on"]}">'
-            f'<a class="tile-a" href="/cars/{slug}/"{f' data-k="{k}"' if k is not None else ""}>'
+            f'<a class="tile-a" href="/cars/{slug}/"{dk}>'
             f'<span class="y" aria-hidden="true">{car["year"]}</span>'
             f'{"<span class=sold>Sold</span>" if sold else ""}'
             f'<div class="pic" data-r="{radii}" style="view-transition-name:car-{slug}"><div class="tilt">'
